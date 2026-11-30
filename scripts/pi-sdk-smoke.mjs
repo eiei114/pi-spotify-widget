@@ -50,6 +50,27 @@ const rpcArgs = [
   "rpc",
 ];
 
+// Pi 1.6.0 writes startup diagnostics to stderr in RPC mode, and some of them embed
+// machine-local absolute paths. Mask those so the curated report stays portable and
+// does not leak the capturing machine's layout.
+const EVIDENCE_PATH_MASKS = [
+  // Longest first: the SDK path is nested inside the repo root.
+  [resolve(root, "node_modules", "@earendil-works", "pi-coding-agent"), "<pi-coding-agent>"],
+  [resolve(root, "node_modules"), "<node_modules>"],
+  [root, "<repo>"],
+  [tmpdir(), "<tmp>"],
+];
+
+function maskEvidencePaths(text) {
+  let masked = text;
+  for (const [absolute, placeholder] of EVIDENCE_PATH_MASKS) {
+    for (const form of [absolute, absolute.replaceAll("\\", "/"), absolute.replaceAll("/", "\\")]) {
+      if (form.length > 1) masked = masked.replaceAll(form, placeholder);
+    }
+  }
+  return masked;
+}
+
 function captureProcess(command, args, { input, env = process.env } = {}) {
   const result = spawnSync(command, args, {
     cwd: root,
@@ -63,9 +84,9 @@ function captureProcess(command, args, { input, env = process.env } = {}) {
   return {
     exit_code: result.status,
     signal: result.signal,
-    error: result.error?.message ?? null,
-    stdout: result.stdout ?? "",
-    stderr: result.stderr ?? "",
+    error: result.error?.message ? maskEvidencePaths(result.error.message) : null,
+    stdout: maskEvidencePaths(result.stdout ?? ""),
+    stderr: maskEvidencePaths(result.stderr ?? ""),
   };
 }
 
@@ -137,7 +158,7 @@ const results = selectedCases.map((name) => {
     exit_code: captured.every((run) => run.exit_code === 0 && run.error === null) ? 0 : 1,
     passed: assertions.every((item) => item.passed) && unhandledErrors === 0 && extensionLoadErrors === 0,
     evidence: {
-      note: "Captured actual Pi host/native-shell stdout and stderr. The Pi SDK, loader, extension lifecycle, command handler, RPC protocol, and widget implementation are not mocked; no model inference or Spotify OAuth/API request is used.",
+      note: "Captured actual Pi host/native-shell stdout and stderr. The Pi SDK, loader, extension lifecycle, command handler, RPC protocol, and widget implementation are not mocked; no model inference or Spotify OAuth/API request is used. The RPC runs start from an empty agent dir, so Pi 1.6.0 emits a benign 'No models available' startup diagnostic on stderr; machine-local paths in captured output are masked as <repo>, <pi-coding-agent> and <tmp>.",
       runs: captured,
     },
     assertions,

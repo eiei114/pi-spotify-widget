@@ -72,6 +72,28 @@ test("CHANGELOG documents the current package version as released", async () => 
   assert.doesNotMatch(unreleased, new RegExp(`\\b${version.replace(/\./g, "\\.")}\\b`));
 });
 
+test("curated SDK smoke report is portable and free of machine-local paths", async () => {
+  const report = JSON.parse(await readFile(new URL("../docs/verification/pi-sdk-smoke.json", import.meta.url), "utf8"));
+  const sdkVersions = Object.values(report.sdk_versions);
+  assert.deepEqual(
+    sdkVersions,
+    sdkVersions.map(() => packageJson.devDependencies["@earendil-works/pi-coding-agent"]),
+  );
+  const captured = report.cases
+    .flatMap((item) => item.evidence.runs)
+    .map((run) => `${run.error ?? ""}\n${run.stdout}\n${run.stderr}`)
+    .join("\n")
+    // Captured RPC output is JSON-encoded, so collect a de-escaped copy: drop the
+    // JSON newline/tab escapes first ("share:\n" is not a path), then collapse the
+    // doubled backslashes so a real Windows path still reads as `C:\Users`.
+    .replaceAll("\\n", " ")
+    .replaceAll("\\t", " ")
+    .replaceAll("\\\\", "\\");
+  assert.doesNotMatch(captured, /[A-Za-z]:\\[A-Za-z0-9_]/);
+  assert.doesNotMatch(captured, /Users\/[A-Za-z0-9_]/);
+  assert.match(report.cases[0].evidence.note, /masked as <repo>/);
+});
+
 test("README security policy link is shipped in the npm package", async () => {
   const packDir = await mkdtemp(join(tmpdir(), "pi-spotify-widget-pack-"));
   const installDir = await mkdtemp(join(tmpdir(), "pi-spotify-widget-install-"));
