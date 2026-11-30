@@ -270,31 +270,51 @@ test("fetchCurrentlyPlaying parses, defaults, and clamps Retry-After on HTTP 429
   await withApiEnv(async ({ authStore, spotifyApi }) => {
     const accessToken = "fake_access_http_429_test_only";
     saveFakeAuth(authStore, accessToken);
+    const originalDateNow = Date.now;
 
-    for (const { header, expectedMs } of [
-      { header: "7", expectedMs: 7_000 },
-      { header: null, expectedMs: 30_000 },
-      { header: "999999", expectedMs: 120_000 },
-      { header: "-7", expectedMs: 1_000 },
-      { header: "not-a-number", expectedMs: 30_000 },
-    ]) {
-      await assert.rejects(
-        spotifyApi.fetchCurrentlyPlaying({
-          fetchFn: async () => new Response("private response body", {
-            status: 429,
-            headers: header === null ? {} : { "Retry-After": header },
+    // Fixed clocks keep HTTP-date cases deterministic: the header is an
+    // IMF-fixdate one minute after `futureNow` and one minute before `pastNow`.
+    const futureNow = Date.parse("Wed, 21 Oct 2026 07:27:00 GMT");
+    const pastNow = Date.parse("Wed, 21 Oct 2026 07:29:00 GMT");
+
+    try {
+      for (const { header, expectedMs, now } of [
+        { header: "7", expectedMs: 7_000 },
+        { header: null, expectedMs: 30_000 },
+        { header: "999999", expectedMs: 120_000 },
+        { header: "-7", expectedMs: 1_000 },
+        { header: "not-a-number", expectedMs: 30_000 },
+        { header: "Wed, 21 Oct 2026 07:28:00 GMT", expectedMs: 60_000, now: futureNow },
+        { header: "Wed, 21 Oct 2026 07:28:00 GMT", expectedMs: 1_000, now: pastNow },
+        { header: "Wed, 21 Oct 2099 07:28:00 GMT", expectedMs: 120_000, now: pastNow },
+        { header: "Wed, 21 Oct 2026 07:28:00 GMT", expectedMs: 120_000, now: futureNow - 86_400_000 },
+      ]) {
+        if (now === undefined) {
+          Date.now = originalDateNow;
+        } else {
+          Date.now = () => now;
+        }
+
+        await assert.rejects(
+          spotifyApi.fetchCurrentlyPlaying({
+            fetchFn: async () => new Response("private response body", {
+              status: 429,
+              headers: header === null ? {} : { "Retry-After": header },
+            }),
           }),
-        }),
-        (error) => {
-          assert.ok(error instanceof spotifyApi.SpotifyRateLimitError);
-          assert.equal(error.name, "SpotifyRateLimitError");
-          assert.equal(error.retryAfterMs, expectedMs);
-          assert.equal(error.message, "Spotify currently-playing request failed (HTTP 429)");
-          assertNoTokenLeak(error, [accessToken, fakeTokens[2]]);
-          assert.equal(error.message.includes(header ?? "private response body"), false);
-          return true;
-        },
-      );
+          (error) => {
+            assert.ok(error instanceof spotifyApi.SpotifyRateLimitError);
+            assert.equal(error.name, "SpotifyRateLimitError");
+            assert.equal(error.retryAfterMs, expectedMs);
+            assert.equal(error.message, "Spotify currently-playing request failed (HTTP 429)");
+            assertNoTokenLeak(error, [accessToken, fakeTokens[2]]);
+            assert.equal(error.message.includes(header ?? "private response body"), false);
+            return true;
+          },
+        );
+      }
+    } finally {
+      Date.now = originalDateNow;
     }
   });
 });
@@ -492,6 +512,26 @@ test("playback control rejects unauthenticated starts with login guidance", asyn
     );
     assert.equal(fetchCalls, 0);
   });
+});
+
+test("parseRetryAfterMs accepts delta-seconds and HTTP-dates under one clamp", async () => {
+  const { parseRetryAfterMs } = (await import("../lib/spotify-api.ts")).__testing;
+  const fixedNow = Date.parse("Wed, 21 Oct 2026 07:28:00 GMT");
+
+  assert.equal(parseRetryAfterMs(" 7 ", fixedNow), 7_000);
+  assert.equal(parseRetryAfterMs("0", fixedNow), 1_000);
+  assert.equal(parseRetryAfterMs("-7", fixedNow), 1_000);
+  assert.equal(parseRetryAfterMs("999999", fixedNow), 120_000);
+  assert.equal(parseRetryAfterMs(null, fixedNow), 30_000);
+  assert.equal(parseRetryAfterMs("   ", fixedNow), 30_000);
+  assert.equal(parseRetryAfterMs("not-a-number", fixedNow), 30_000);
+  assert.equal(parseRetryAfterMs("", fixedNow), 30_000);
+
+  assert.equal(parseRetryAfterMs("Wed, 21 Oct 2026 07:29:00 GMT", fixedNow), 60_000);
+  assert.equal(parseRetryAfterMs("Wed, 21 Oct 2026 07:31:00 GMT", fixedNow), 120_000);
+  assert.equal(parseRetryAfterMs("Wed, 21 Oct 2026 06:00:00 GMT", fixedNow), 1_000);
+  assert.equal(parseRetryAfterMs("Wed, 21 Oct 2026 07:28:00 GMT", fixedNow), 1_000);
+  assert.equal(parseRetryAfterMs("Wed, 21 Oct 2099 07:28:00 GMT", fixedNow), 120_000);
 });
 
 test("assertPlaybackControlOk handles success, no-device, and other HTTP statuses", async () => {
