@@ -81,6 +81,23 @@ test("computeBackoffDelayMs returns only the remaining time before retry", () =>
   assert.equal(computeBackoffDelayMs(Number.NaN, 8_000), 0);
 });
 
+test("computeBackoffDelayMs honours a date-based Retry-After beyond the 5s cadence", () => {
+  // Retry-After: Wed, 21 Oct 2026 07:28:00 GMT, parsed at a fixed clock.
+  const now = Date.parse("Wed, 21 Oct 2026 07:17:00 GMT");
+  const retryAtMs = Date.parse("Wed, 21 Oct 2026 07:28:00 GMT");
+  const delay = computeBackoffDelayMs(retryAtMs, now);
+
+  assert.equal(delay, 11 * 60 * 1_000);
+  assert.ok(delay > POLL_PLAYING_MS);
+
+  // The polling loop takes the larger of the normal cadence and the back-off.
+  const scheduled = Math.max(computeRefreshDelayMs(baseSnapshot, now), delay);
+  assert.equal(scheduled, delay);
+
+  // A date already in the past leaves no remaining back-off.
+  assert.equal(computeBackoffDelayMs(retryAtMs, retryAtMs + 60_000), 0);
+});
+
 test("shouldRefreshAtTrackEnd triggers at extrapolated end", () => {
   const ending = {
     ...baseSnapshot,

@@ -10,6 +10,11 @@ export interface FetchOptions {
 const DEFAULT_RATE_LIMIT_RETRY_MS = 30_000;
 const MIN_RATE_LIMIT_RETRY_MS = 1_000;
 const MAX_RATE_LIMIT_RETRY_MS = 120_000;
+const DELTA_SECONDS = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+
+function clampRetryDelayMs(delayMs: number): number {
+  return Math.min(MAX_RATE_LIMIT_RETRY_MS, Math.max(MIN_RATE_LIMIT_RETRY_MS, delayMs));
+}
 
 export class SpotifyRateLimitError extends Error {
   readonly retryAfterMs: number;
@@ -21,16 +26,25 @@ export class SpotifyRateLimitError extends Error {
   }
 }
 
-function parseRetryAfterMs(header: string | null): number {
+/**
+ * RFC 9110 `Retry-After` accepts delta-seconds or an HTTP-date.
+ * Delta-seconds is tried first so plain numbers keep their current meaning;
+ * anything else is parsed as a date and converted to the remaining delay.
+ * Unparseable values keep the 30s default, and both branches share the clamp.
+ */
+function parseRetryAfterMs(header: string | null, now = Date.now()): number {
   const value = header?.trim();
-  if (!value || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(value)) {
-    return DEFAULT_RATE_LIMIT_RETRY_MS;
+  if (!value) return DEFAULT_RATE_LIMIT_RETRY_MS;
+
+  if (DELTA_SECONDS.test(value)) {
+    const seconds = Number(value);
+    if (!Number.isFinite(seconds)) return MAX_RATE_LIMIT_RETRY_MS;
+    return clampRetryDelayMs(seconds * 1_000);
   }
 
-  const seconds = Number(value);
-  if (seconds < 0) return MIN_RATE_LIMIT_RETRY_MS;
-  if (!Number.isFinite(seconds)) return MAX_RATE_LIMIT_RETRY_MS;
-  return Math.min(MAX_RATE_LIMIT_RETRY_MS, Math.max(MIN_RATE_LIMIT_RETRY_MS, seconds * 1_000));
+  const retryAtMs = Date.parse(value);
+  if (!Number.isFinite(retryAtMs)) return DEFAULT_RATE_LIMIT_RETRY_MS;
+  return clampRetryDelayMs(retryAtMs - now);
 }
 
 async function authorizedRequest(
@@ -174,4 +188,5 @@ export const __testing = {
   authorizedRequest,
   assertPlaybackControlOk,
   withAuthorizedRetry,
+  parseRetryAfterMs,
 };
