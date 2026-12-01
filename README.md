@@ -26,6 +26,7 @@ TypeScript-first Pi package that displays **Now Playing** (track, artist, playin
 - **Share to X** — `/spotify:share` opens compose with Now Playing text (soccer-widget style)
 - **Manual refresh** — `/spotify:refresh`
 - **Token refresh** — access token lifecycle before API calls
+- **Rate-limit back-off** — a 429 pauses polling for the requested wait, read from `Retry-After` as either delta-seconds or an HTTP-date (clamped to 1–120 s)
 
 ## Install
 
