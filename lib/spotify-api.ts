@@ -179,7 +179,7 @@ export async function playTrackUri(trackUri: string, options: FetchOptions = {})
 export function spotifyUrlToTrackUri(urlOrUri: string): string {
   const value = urlOrUri.trim();
   if (value.startsWith("spotify:track:")) return value;
-  const match = value.match(/open\.spotify\.com\/track\/([A-Za-z0-9]+)/);
+  const match = value.match(/open\.spotify\.com\/(?:intl-[A-Za-z-]+\/)?track\/([A-Za-z0-9]+)/);
   if (match?.[1]) return `spotify:track:${match[1]}`;
   throw new Error("Could not parse Spotify track URL or URI.");
 }

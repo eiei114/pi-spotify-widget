@@ -9,6 +9,8 @@ Pi Spotify Widget shows Now Playing in the prompt editor widget and exposes play
 - `/spotify:login`, `/spotify:status`, `/spotify:logout`
 - `/spotify:refresh`, `/spotify:prev`, `/spotify:next`, `/spotify:pause`, `/spotify:play`
 - `/spotify:help`, `/spotify:share`, `/spotify:play-uri`
+
+`/spotify:play-uri` takes a Spotify track URL — including the localized `https://open.spotify.com/intl-<locale>/track/<id>` form Spotify's Copy link produces — or a `spotify:track:` URI.
 - a prompt-editor widget with track, artist, and playback state
 
 Try it locally:

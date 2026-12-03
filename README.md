@@ -124,7 +124,7 @@ Then run:
 | `/spotify:play` | Resume playback |
 | `/spotify:help` | Playback command list for AI/user |
 | `/spotify:share` | Open X compose with Now Playing (optional prefix text) |
-| `/spotify:play-uri` | Play a Spotify track URL or URI |
+| `/spotify:play-uri` | Play a Spotify track URL (including the localized `intl-<locale>` link Spotify's Copy link produces) or a `spotify:track:` URI |
 
 ## Package contents
 
