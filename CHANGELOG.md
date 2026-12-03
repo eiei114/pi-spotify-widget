@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.22] - 2026-12-03
+
+### Fixed
+
+- Accept the localized `intl-<locale>` Spotify track links that Copy link produces in `/spotify:play-uri`, alongside canonical links, links with query parameters, and `spotify:track:` URIs.
+
 ## [0.1.21] - 2026-11-19
 
 ### Changed
