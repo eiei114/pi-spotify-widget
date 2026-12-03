@@ -39,7 +39,7 @@ pi install npm:pi-spotify-widget
 Pin a specific version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-spotify-widget@0.1.21
+pi install npm:pi-spotify-widget@0.1.22
 ```
 
 Install into the current project instead of your user Pi settings:
@@ -124,7 +124,7 @@ Then run:
 | `/spotify:play` | Resume playback |
 | `/spotify:help` | Playback command list for AI/user |
 | `/spotify:share` | Open X compose with Now Playing (optional prefix text) |
-| `/spotify:play-uri` | Play a Spotify track URL or URI |
+| `/spotify:play-uri` | Play a Spotify track URL (including the localized `intl-<locale>` link Spotify's Copy link produces) or a `spotify:track:` URI |
 
 ## Package contents
 

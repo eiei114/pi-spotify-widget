@@ -203,6 +203,54 @@ test("spotifyUrlToTrackUri parses open.spotify.com URL", async () => {
   );
 });
 
+test("spotifyUrlToTrackUri parses track URLs with query params and localized intl paths", async () => {
+  const { spotifyUrlToTrackUri } = await import("../lib/spotify-api.ts");
+  assert.equal(
+    spotifyUrlToTrackUri("https://open.spotify.com/track/6rqhFgbbKwnb9MLmUQDhG6?si=abc123"),
+    "spotify:track:6rqhFgbbKwnb9MLmUQDhG6",
+  );
+  assert.equal(
+    spotifyUrlToTrackUri("https://open.spotify.com/intl-ja/track/6rqhFgbbKwnb9MLmUQDhG6?si=abc123"),
+    "spotify:track:6rqhFgbbKwnb9MLmUQDhG6",
+  );
+  assert.equal(
+    spotifyUrlToTrackUri("https://open.spotify.com/intl-de/track/6rqhFgbbKwnb9MLmUQDhG6?si=abc123&context=spotify%3Aplaylist"),
+    "spotify:track:6rqhFgbbKwnb9MLmUQDhG6",
+  );
+  assert.equal(
+    spotifyUrlToTrackUri("spotify:track:6rqhFgbbKwnb9MLmUQDhG6"),
+    "spotify:track:6rqhFgbbKwnb9MLmUQDhG6",
+  );
+});
+
+test("spotifyUrlToTrackUri rejects non-track links, arbitrary text, and empty input", async () => {
+  const { spotifyUrlToTrackUri } = await import("../lib/spotify-api.ts");
+  for (const value of [
+    "spotify:episode:512ojhOuo1ktJprKbVcKyQ",
+    "https://open.spotify.com/album/4aawyAB9vmqN3uQ7FjRGTy",
+    "https://open.spotify.com/intl-ja/album/4aawyAB9vmqN3uQ7FjRGTy",
+    "not a spotify link",
+    "",
+  ]) {
+    assert.throws(
+      () => spotifyUrlToTrackUri(value),
+      { message: "Could not parse Spotify track URL or URI." },
+    );
+  }
+});
+
+test("playTrackUri rejects anything that is not a spotify:track: URI before any fetch", async () => {
+  const { playTrackUri } = await import("../lib/spotify-api.ts");
+  await assert.rejects(
+    playTrackUri("spotify:episode:512ojhOuo1ktJprKbVcKyQ", {
+      fetchFn: async () => {
+        throw new Error("fetch must not run for a non-track URI");
+      },
+    }),
+    { message: "Expected a Spotify track URI like spotify:track:... or pass a track URL via /spotify:play-uri." },
+  );
+});
+
 test("fetchCurrentlyPlaying treats 404 and 204 as idle and updates last-fetch time", async () => {
   await withApiEnv(async ({ authStore, spotifyApi, spotifyAuth }) => {
     saveFakeAuth(authStore, "fake_access_idle_test_only");
