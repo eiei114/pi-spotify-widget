@@ -39,7 +39,7 @@ pi install npm:pi-spotify-widget
 Pin a specific version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-spotify-widget@0.1.22
+pi install npm:pi-spotify-widget@0.1.23
 ```
 
 Install into the current project instead of your user Pi settings:

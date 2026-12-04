@@ -71,6 +71,43 @@ test("renderSnapshot marks stale snapshots", () => {
   assert.match(lines[0], /\(stale\)/);
 });
 
+test("truncate leaves metadata that fits untouched", () => {
+  assert.equal(__testing.truncate("  Track Name — Artist Name  ", 48), "Track Name — Artist Name");
+  assert.equal(__testing.truncate("a".repeat(48), 48), "a".repeat(48));
+});
+
+test("truncate keeps an ASCII name one column past the budget inside the budget", () => {
+  const truncated = __testing.truncate("a".repeat(49), 48);
+  assert.equal(truncated, `${"a".repeat(47)}…`);
+  assert.equal(__testing.displayWidth(truncated), 48);
+});
+
+test("truncate never splits a surrogate pair", () => {
+  const truncated = __testing.truncate(`${"a".repeat(46)}🙂${"b".repeat(10)}`, 48);
+  assert.equal(truncated, `${"a".repeat(46)}…`);
+  assert.ok(!truncated.includes("\uFFFD"));
+  const chars = Array.from(truncated);
+  assert.equal(chars.join(""), truncated);
+  assert.ok(chars.every((char) => !/[\uD800-\uDFFF]/.test(char)));
+});
+
+test("renderSnapshot keeps astral characters whole at the truncation boundary", () => {
+  const lines = renderSnapshot({ ...snapshot, track: "a".repeat(43), artist: `🙂${"b".repeat(10)}` }, theme, { now: 1_700_000_010_000 });
+  assert.equal(lines[0], `♫ ▶ ${"a".repeat(43)} — …`);
+  assert.ok(!lines[0].includes("\uFFFD"));
+  assert.ok(Array.from(lines[0]).every((char) => !/[\uD800-\uDFFF]/.test(char)));
+});
+
+test("renderSnapshot truncates wide metadata to the same visible width as ASCII", () => {
+  const wide = renderSnapshot({ ...snapshot, track: "日".repeat(21), artist: "本".repeat(10) }, theme, { now: 1_700_000_010_000 });
+  const ascii = renderSnapshot({ ...snapshot, track: "a".repeat(40), artist: "b".repeat(40) }, theme, { now: 1_700_000_010_000 });
+  assert.equal(wide[0], `♫ ▶ ${"日".repeat(21)} — 本…`);
+  assert.equal(wide.length, 2);
+  assert.equal(__testing.displayWidth(wide[0]), __testing.displayWidth(ascii[0]));
+  assert.equal(__testing.displayWidth(wide[0]), 4 + 48);
+  assert.equal(__testing.displayWidth(wide[1]), __testing.displayWidth(ascii[1]));
+});
+
 test("renderSeekBar renders playhead inside the bar", () => {
   const bar = __testing.renderSeekBar(60_000, 120_000);
   assert.equal(bar.length, 18);
