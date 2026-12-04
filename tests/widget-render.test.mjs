@@ -71,6 +71,20 @@ test("renderSnapshot marks stale snapshots", () => {
   assert.match(lines[0], /\(stale\)/);
 });
 
+test("displayWidth counts graphemes in terminal columns", () => {
+  assert.equal(__testing.displayWidth("Track — Artist"), 14);
+  assert.equal(__testing.displayWidth("e\u0301"), 1);
+  assert.equal(__testing.displayWidth("\u2764\ufe0f"), 2);
+  assert.equal(__testing.displayWidth("a⭐あア漢🀄🙂"), 1 + 2 + 2 + 2 + 2 + 2 + 2);
+});
+
+test("truncate keeps wide symbols inside the column budget", () => {
+  const truncated = __testing.truncate("⭐".repeat(40), 48);
+  assert.equal(truncated, `${"⭐".repeat(23)}…`);
+  assert.equal(__testing.displayWidth(truncated), 47);
+  assert.ok(__testing.displayWidth(truncated) <= 48);
+});
+
 test("truncate leaves metadata that fits untouched", () => {
   assert.equal(__testing.truncate("  Track Name — Artist Name  ", 48), "Track Name — Artist Name");
   assert.equal(__testing.truncate("a".repeat(48), 48), "a".repeat(48));
