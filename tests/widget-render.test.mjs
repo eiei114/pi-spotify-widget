@@ -105,6 +105,23 @@ test("truncate never splits a surrogate pair", () => {
   assert.ok(chars.every((char) => !/[\uD800-\uDFFF]/.test(char)));
 });
 
+test("truncate drops an unpaired surrogate that arrives in the source text", () => {
+  // Spotify metadata can already carry an unpaired half; it must not survive.
+  const truncated = __testing.truncate("a".repeat(46) + "\uD83D" + "b".repeat(10), 48);
+  // The unpaired half is dropped first, so 47 of the remaining 56 columns fit.
+  assert.equal(truncated, "a".repeat(46) + "b" + "\u2026");
+  assert.ok(!/[\uD800-\uDFFF]/.test(truncated));
+  assert.equal(__testing.displayWidth(truncated), 48);
+});
+
+test("displayWidth counts a regional-indicator flag as two columns", () => {
+  assert.equal(__testing.displayWidth("\u{1F1EF}\u{1F1F5}"), 2);
+  assert.equal(__testing.displayWidth("\u{1F1EF}"), 1);
+  assert.equal(__testing.displayWidth("a\u{1F1EF}\u{1F1F5}"), 3);
+  // Counting the flag as one column would let it through and draw 49 columns.
+  assert.equal(__testing.truncate("a".repeat(46) + "\u{1F1EF}\u{1F1F5}" + "b".repeat(5), 48), "a".repeat(46) + "\u2026");
+});
+
 test("renderSnapshot keeps astral characters whole at the truncation boundary", () => {
   const lines = renderSnapshot({ ...snapshot, track: "a".repeat(43), artist: `🙂${"b".repeat(10)}` }, theme, { now: 1_700_000_010_000 });
   assert.equal(lines[0], `♫ ▶ ${"a".repeat(43)} — …`);

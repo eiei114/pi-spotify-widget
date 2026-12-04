@@ -60,6 +60,9 @@ function clusterWidth(cluster: string): number {
   // sequences add no columns of their own. U+FE0F selects the emoji
   // presentation, which terminals draw two columns wide.
   if (cluster.includes("\ufe0f")) return 2;
+  // A regional-indicator pair is one flag, drawn two columns wide, though each
+  // of its two code points is narrow on its own.
+  if (cluster.length >= 4 && /^\p{Regional_Indicator}\p{Regional_Indicator}$/u.test(cluster)) return 2;
   let width = 0;
   for (const char of cluster) {
     width = Math.max(width, charWidth(char.codePointAt(0) ?? 0));
@@ -67,12 +70,25 @@ function clusterWidth(cluster: string): number {
   return width;
 }
 
+// A surrogate code point is only legitimate inside a pair; unpaired, it renders
+// as a replacement glyph of its own.
+const UNPAIRED_SURROGATE = /\p{Surrogate}/u;
+
+function displayWidthOfCluster(cluster: string): number {
+  return UNPAIRED_SURROGATE.test(cluster) ? 1 : clusterWidth(cluster);
+}
+
 function displayWidth(text: string): number {
   let width = 0;
   for (const { segment } of graphemes.segment(text)) {
-    width += clusterWidth(segment);
+    width += displayWidthOfCluster(segment);
   }
   return width;
+}
+
+/** Drop unpaired surrogate halves so nothing downstream shows a replacement glyph. */
+function dropUnpairedSurrogates(text: string): string {
+  return text.replace(/\p{Surrogate}/gu, "");
 }
 
 function ageText(fetchedAt: number, now = Date.now()): string {
@@ -85,13 +101,13 @@ function staleHint(stale: boolean, theme: Theme): string {
 }
 
 function truncate(text: string, maxColumns: number): string {
-  const trimmed = text.trim();
+  const trimmed = dropUnpairedSurrogates(text.trim());
   if (displayWidth(trimmed) <= maxColumns) return trimmed;
   const budget = Math.max(0, maxColumns - displayWidth(ELLIPSIS));
   let used = 0;
   let end = 0;
   for (const { segment, index } of graphemes.segment(trimmed)) {
-    const width = clusterWidth(segment);
+    const width = displayWidthOfCluster(segment);
     if (used + width > budget) break;
     used += width;
     end = index + segment.length;
