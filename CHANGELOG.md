@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.24] - 2026-12-04
+
+### Fixed
+
+- `/spotify:help` now describes `/spotify:share` as it actually behaves: the command opens the X compose page with prefilled text (track, install steps, hashtags) and adding a screenshot stays manual. The command has never posted through the X API, and this change adds no API mode.
+
 ## [0.1.23] - 2026-12-04
 
 ### Fixed

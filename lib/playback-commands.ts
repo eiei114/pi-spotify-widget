@@ -43,7 +43,7 @@ export const PLAYBACK_COMMANDS: PlaybackCommandSpec[] = [
 export const DISCOVERY_COMMANDS = [
   {
     command: "/spotify:share",
-    description: "Now Playing を X に投稿（API 設定時）または共有画面を開く",
+    description: "曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動）",
     userPhrases: ["シェア", "Xに投稿", "post to X", "tweet", "share this song"],
   },
   {
