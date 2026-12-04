@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.23] - 2026-12-04
+
+### Fixed
+
+- Keep the Now Playing widget metadata readable at the truncation boundary: `track — artist` is now measured in display columns, so a wide CJK name no longer wraps the widget line, and truncation never splits a surrogate pair or a grapheme cluster, which previously left a replacement glyph inside names containing emoji.
+
 ## [0.1.22] - 2026-12-03
 
 ### Fixed
