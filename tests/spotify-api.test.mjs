@@ -586,11 +586,11 @@ test("assertPlaybackControlOk handles success, no-device, and other HTTP statuse
   const { assertPlaybackControlOk } = (await import("../lib/spotify-api.ts")).__testing;
 
   for (const status of [200, 204]) {
-    assert.doesNotThrow(() => assertPlaybackControlOk(new Response(null, { status }), "pause"));
+    await assert.doesNotReject(assertPlaybackControlOk(new Response(null, { status }), "pause"));
   }
 
-  assert.throws(
-    () => assertPlaybackControlOk(new Response(null, { status: 403 }), "skip to previous track"),
+  await assert.rejects(
+    assertPlaybackControlOk(new Response(null, { status: 403 }), "skip to previous track"),
     (error) => {
       assert.match(error.message, /Spotify skip to previous track failed: no active device\./);
       return true;
@@ -598,8 +598,8 @@ test("assertPlaybackControlOk handles success, no-device, and other HTTP statuse
   );
 
   for (const status of [429, 500]) {
-    assert.throws(
-      () => assertPlaybackControlOk(new Response(null, { status }), "resume"),
+    await assert.rejects(
+      assertPlaybackControlOk(new Response(null, { status }), "resume"),
       (error) => {
         assert.equal(error.message, `Spotify resume failed (HTTP ${status}).`);
         return true;
@@ -624,6 +624,151 @@ test("playback control keeps the existing HTTP 429 error instead of rate-limit r
         assert.equal(error.message.includes("7"), false);
         return true;
       },
+    );
+  });
+});
+
+test("playback control surfaces Spotify's own error.message on a 403 restricted device", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_restricted_device_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.pausePlayback({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 403, message: "Player command failed: Restriction violated" },
+        }), { status: 403, headers: { "Content-Type": "application/json" } }),
+      }),
+      /^Spotify pause failed \(HTTP 403\): Player command failed: Restriction violated$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control surfaces Spotify's own error.message on 404", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_device_not_found_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.skipToNext({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 404, message: "Device not found" },
+        }), { status: 404, headers: { "Content-Type": "application/json" } }),
+      }),
+      /^Spotify skip to next track failed \(HTTP 404\): Device not found$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control surfaces Spotify's own error.message on 500", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_server_error_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.resumePlayback({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 500, message: "Server error" },
+        }), { status: 500, headers: { "Content-Type": "application/json" } }),
+      }),
+      /^Spotify resume failed \(HTTP 500\): Server error$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control keeps the exact device hint on a 403 without a body", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_403_no_body_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.playTrackUri("spotify:track:6rqhFgbbKwnb9MLmUQDhG6", {
+        fetchFn: async () => new Response(null, { status: 403 }),
+      }),
+      /^Spotify play track failed: no active device\. Open Spotify on a device and try again\.$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control keeps the device hint on a 403 whose JSON has no error.message", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_403_no_message_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.pausePlayback({
+        fetchFn: async () => new Response(JSON.stringify({ error: { status: 403 } }), {
+          status: 403,
+          headers: { "Content-Type": "application/json" },
+        }),
+      }),
+      /^Spotify pause failed: no active device\. Open Spotify on a device and try again\.$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control falls back to the HTTP code for a plain-text body", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_plain_text_body_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.pausePlayback({
+        fetchFn: async () => new Response("Restriction violated", { status: 400 }),
+      }),
+      /^Spotify pause failed \(HTTP 400\)\.$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control truncates an oversized error.message to a single bounded line", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_oversized_message_test_only";
+    saveFakeAuth(authStore, accessToken);
+    const oversized = `${"x".repeat(300)}\r\n${"y".repeat(300)}`;
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.skipToPrevious({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 400, message: oversized },
+        }), { status: 400, headers: { "Content-Type": "application/json" } }),
+      }),
+      /^Spotify skip to previous track failed \(HTTP 400\): x{160}$/,
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control never truncates inside a surrogate pair", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_surrogate_message_test_only";
+    saveFakeAuth(authStore, accessToken);
+    // 159 ASCII characters put the emoji's high surrogate exactly on the 160th
+    // code unit, which the naive slice would report as a lone half pair.
+    const withEmoji = `${"x".repeat(159)}\u{1F3B5}${"y".repeat(50)}`;
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.pausePlayback({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 500, message: withEmoji },
+        }), { status: 500, headers: { "Content-Type": "application/json" } }),
+      }),
+      new RegExp(`^Spotify pause failed \\(HTTP 500\\): x{159}$`),
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
+test("playback control collapses newlines inside error.message into spaces", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_multiline_message_test_only";
+    saveFakeAuth(authStore, accessToken);
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.resumePlayback({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 403, message: "Player command failed:\r\nPremium required" },
+        }), { status: 403, headers: { "Content-Type": "application/json" } }),
+      }),
+      /^Spotify resume failed \(HTTP 403\): Player command failed: Premium required$/,
+      [accessToken, fakeTokens[2]],
     );
   });
 });
