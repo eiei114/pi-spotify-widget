@@ -13,6 +13,8 @@ Pi Spotify Widget shows Now Playing in the prompt editor widget and exposes play
 
 `/spotify:play-uri` takes a Spotify track URL — including the localized `https://open.spotify.com/intl-<locale>/track/<id>` form Spotify's Copy link produces — or a `spotify:track:` URI.
 
+`/spotify:share` opens the X compose page in your browser with prefilled text (track, install steps, hashtags). No command posts through the X API; adding a screenshot stays manual.
+
 Try it locally:
 
 ```bash
