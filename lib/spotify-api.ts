@@ -19,8 +19,9 @@ function clampRetryDelayMs(delayMs: number): number {
 export class SpotifyRateLimitError extends Error {
   readonly retryAfterMs: number;
 
-  constructor(retryAfterMs: number) {
-    super("Spotify currently-playing request failed (HTTP 429)");
+  /** `message` stays optional so the currently-playing wording is unchanged. */
+  constructor(retryAfterMs: number, message = "Spotify currently-playing request failed (HTTP 429)") {
+    super(message);
     this.name = "SpotifyRateLimitError";
     this.retryAfterMs = retryAfterMs;
   }
@@ -139,8 +140,24 @@ async function readPlaybackErrorMessage(res: Response): Promise<string | null> {
   return singleLine.slice(0, limit).trimEnd();
 }
 
+/**
+ * A throttled command names the wait instead of the bare HTTP code, so the user
+ * (or agent) does not re-press it inside the throttle window. Seconds round up:
+ * a 1.5s `Retry-After` must not read as "Retry in 1s". Only the action and the
+ * delay go into the text, never a token or the request URL.
+ */
+function playbackRateLimitMessage(action: string, retryAfterMs: number): string {
+  return `Spotify ${action} is rate limited. Retry in ${Math.ceil(retryAfterMs / 1_000)}s.`;
+}
+
 async function assertPlaybackControlOk(res: Response, action: string): Promise<void> {
   if (res.status === 204 || res.status === 200) return;
+  // Checked before the body read: the wait comes from the header, and the
+  // surfaced message stays free of whatever Spotify puts in a 429 body.
+  if (res.status === 429) {
+    const retryAfterMs = parseRetryAfterMs(res.headers.get("Retry-After"));
+    throw new SpotifyRateLimitError(retryAfterMs, playbackRateLimitMessage(action, retryAfterMs));
+  }
   const detail = await readPlaybackErrorMessage(res);
   if (detail) {
     throw new Error(`Spotify ${action} failed (HTTP ${res.status}): ${detail}`);

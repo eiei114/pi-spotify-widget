@@ -114,6 +114,11 @@ function isStaleContextError(error: unknown): boolean {
   return error instanceof Error && error.message.includes("This extension ctx is stale");
 }
 
+/** Pushes the shared poll deadline out so neither path polls inside the throttle window. */
+function noteRateLimitBackoff(retryAfterMs: number, now = Date.now()): void {
+  rateLimitBackoffUntilMs = Math.max(rateLimitBackoffUntilMs, now + retryAfterMs);
+}
+
 function showText(
   ctx: { ui: { notify: (msg: string, level: "info" | "warning" | "error") => void } },
   text: string,
@@ -207,7 +212,7 @@ async function refreshWidget(setWidget: SetWidget, theme: Theme): Promise<void> 
   } catch (error) {
     if (error instanceof SpotifyRateLimitError) {
       const now = Date.now();
-      rateLimitBackoffUntilMs = Math.max(rateLimitBackoffUntilMs, now + error.retryAfterMs);
+      noteRateLimitBackoff(error.retryAfterMs, now);
       scheduleNextRefresh(Math.max(
         computeRefreshDelayMs(lastSnapshot, now),
         computeBackoffDelayMs(rateLimitBackoffUntilMs, now),
@@ -282,6 +287,19 @@ async function runPlaybackControl(command: "prev" | "next" | "pause" | "play"): 
   if (command === "pause") { await pausePlayback(); return "Spotify: paused."; }
   await resumePlayback();
   return "Spotify: resumed.";
+}
+
+/**
+ * Reports a failed playback command. A 429 also moves the poll deadline the
+ * refresh loop uses, so a throttled command does not get followed by a normal
+ * cadence poll inside the same window. Every other error keeps its old path.
+ */
+function showPlaybackControlError(ctx: WidgetCtx, error: unknown): void {
+  if (error instanceof SpotifyRateLimitError) {
+    noteRateLimitBackoff(error.retryAfterMs);
+    scheduleNextRefresh();
+  }
+  showText(ctx, error instanceof Error ? error.message : String(error), "warning");
 }
 
 function shareOutputMarkdown(result: { mode: "api" | "intent"; text: string; tweetUrl?: string; intentUrl?: string }): string {
@@ -395,7 +413,7 @@ async function handleSpotifyCommand(pi: ExtensionAPI, args: string, ctx: WidgetC
       scheduleNextRefresh(0);
       showText(ctx, "Spotify: playing requested track.");
     } catch (error) {
-      showText(ctx, error instanceof Error ? error.message : String(error), "warning");
+      showPlaybackControlError(ctx, error);
     }
     return;
   }
@@ -407,7 +425,7 @@ async function handleSpotifyCommand(pi: ExtensionAPI, args: string, ctx: WidgetC
       await refreshWidget((id, lines) => ctx.ui.setWidget(id, lines), theme);
       scheduleNextRefresh(0);
     } catch (error) {
-      showText(ctx, error instanceof Error ? error.message : String(error), "warning");
+      showPlaybackControlError(ctx, error);
     }
     return;
   }
