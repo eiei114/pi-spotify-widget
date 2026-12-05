@@ -25,5 +25,6 @@ test("formatPlaybackHelpMarkdown lists discovery commands without an X API mode"
   for (const entry of DISCOVERY_COMMANDS) {
     assert.ok(md.includes(`| ${entry.command} | ${entry.description} |`));
   }
-  assert.doesNotMatch(md, /API/);
+  // Case-insensitive: an `X api で投稿` style claim must fail the guard too.
+  assert.doesNotMatch(md, /api/i);
 });
