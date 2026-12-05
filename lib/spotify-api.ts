@@ -101,8 +101,44 @@ async function withAuthorizedRetry(
   return res;
 }
 
-function assertPlaybackControlOk(res: Response, action: string): void {
+const MAX_PLAYBACK_ERROR_MESSAGE_LENGTH = 160;
+
+/**
+ * Reads Spotify's own `{ "error": { "message": ... } }` diagnostic from a
+ * rejected playback response. Returns null for an empty, unreadable, or
+ * non-JSON body, or when `error.message` is missing, so callers keep their
+ * existing hints. The text is single-line and bounded so an oversized body
+ * cannot flood the widget line.
+ */
+async function readPlaybackErrorMessage(res: Response): Promise<string | null> {
+  let text: string;
+  try {
+    text = await res.text();
+  } catch {
+    return null;
+  }
+  if (!text) return null;
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  const message = (parsed as { error?: { message?: unknown } } | null)?.error?.message;
+  if (typeof message !== "string") return null;
+
+  const singleLine = message.replace(/[\r\n]+/g, " ").trim();
+  if (!singleLine) return null;
+  return singleLine.slice(0, MAX_PLAYBACK_ERROR_MESSAGE_LENGTH).trimEnd();
+}
+
+async function assertPlaybackControlOk(res: Response, action: string): Promise<void> {
   if (res.status === 204 || res.status === 200) return;
+  const detail = await readPlaybackErrorMessage(res);
+  if (detail) {
+    throw new Error(`Spotify ${action} failed (HTTP ${res.status}): ${detail}`);
+  }
   if (res.status === 403) {
     throw new Error(`Spotify ${action} failed: no active device. Open Spotify on a device and try again.`);
   }
@@ -149,22 +185,22 @@ export async function fetchCurrentlyPlaying(
 
 export async function skipToNext(options: FetchOptions = {}): Promise<void> {
   const res = await withAuthorizedRetry("POST", "/me/player/next", options);
-  assertPlaybackControlOk(res, "skip to next track");
+  await assertPlaybackControlOk(res, "skip to next track");
 }
 
 export async function skipToPrevious(options: FetchOptions = {}): Promise<void> {
   const res = await withAuthorizedRetry("POST", "/me/player/previous", options);
-  assertPlaybackControlOk(res, "skip to previous track");
+  await assertPlaybackControlOk(res, "skip to previous track");
 }
 
 export async function pausePlayback(options: FetchOptions = {}): Promise<void> {
   const res = await withAuthorizedRetry("PUT", "/me/player/pause", options);
-  assertPlaybackControlOk(res, "pause");
+  await assertPlaybackControlOk(res, "pause");
 }
 
 export async function resumePlayback(options: FetchOptions = {}): Promise<void> {
   const res = await withAuthorizedRetry("PUT", "/me/player/play", options, {});
-  assertPlaybackControlOk(res, "resume");
+  await assertPlaybackControlOk(res, "resume");
 }
 
 export async function playTrackUri(trackUri: string, options: FetchOptions = {}): Promise<void> {
@@ -173,7 +209,7 @@ export async function playTrackUri(trackUri: string, options: FetchOptions = {})
     throw new Error("Expected a Spotify track URI like spotify:track:... or pass a track URL via /spotify:play-uri.");
   }
   const res = await withAuthorizedRetry("PUT", "/me/player/play", options, { uris: [uri] });
-  assertPlaybackControlOk(res, "play track");
+  await assertPlaybackControlOk(res, "play track");
 }
 
 export function spotifyUrlToTrackUri(urlOrUri: string): string {

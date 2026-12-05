@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.25] - 2026-12-05
+
+### Fixed
+
+- Playback commands (`/spotify:prev`, `/spotify:next`, `/spotify:pause`, `/spotify:play`, `/spotify:play-uri`) now report Spotify's own `error.message` when a command is rejected, instead of guessing "no active device" for every 403 or dropping the reason behind a bare HTTP code. The device hint stays unchanged when Spotify sends no usable message, and the surfaced text is single-line and truncated to 160 characters.
+
 ## [0.1.24] - 2026-12-04
 
 ### Fixed
