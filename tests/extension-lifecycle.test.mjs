@@ -288,3 +288,88 @@ test("HTTP 429 keeps the stale snapshot and defers scheduled and track-end refre
     rmSync(agentDir, { recursive: true, force: true });
   }
 });
+
+test("a rate-limited playback command names the wait and defers the next poll", async (t) => {
+  const agentDir = mkdtempSync(join(tmpdir(), "pi-spotify-widget-command-429-"));
+  const previousAgentDir = process.env.PI_SPOTIFY_AGENT_DIR;
+  const previousClientId = process.env.PI_SPOTIFY_CLIENT_ID;
+  const now = 1_000_000;
+  const pendingPolls = new Set();
+  const handlers = new Map();
+  const commands = new Map();
+  const notifications = [];
+  const requests = [];
+
+  try {
+    process.env.PI_SPOTIFY_AGENT_DIR = agentDir;
+    process.env.PI_SPOTIFY_CLIENT_ID = "test-client-id";
+    t.mock.method(Date, "now", () => now);
+    t.mock.method(globalThis, "setTimeout", (callback, delay) => {
+      const handle = { callback, delay, unref() {} };
+      pendingPolls.add(handle);
+      return handle;
+    });
+    t.mock.method(globalThis, "clearTimeout", (handle) => pendingPolls.delete(handle));
+    t.mock.method(globalThis, "setInterval", () => ({ unref() {} }));
+    t.mock.method(globalThis, "clearInterval", () => {});
+    t.mock.method(globalThis, "fetch", async (url, init) => {
+      const path = new URL(url).pathname;
+      requests.push({ path, method: init?.method });
+      if (path.endsWith("/me/player/pause")) {
+        return new Response("do not expose the response body", {
+          status: 429,
+          headers: { "Retry-After": "30" },
+        });
+      }
+      return Response.json({
+        is_playing: true,
+        progress_ms: 2_500,
+        item: { id: "throttled-track", name: "Same Track", duration_ms: 60_000, artists: [{ name: "Artist" }] },
+      });
+    });
+    saveAuth({
+      accessToken: "fake_access_command_429_test_only",
+      refreshToken: "fake_refresh_command_429_test_only",
+      expiresAt: now + 3_600_000,
+      scope: "user-modify-playback-state user-read-currently-playing",
+      updatedAt: new Date(now).toISOString(),
+    });
+
+    spotifyWidgetExtension({
+      on: (event, handler) => handlers.set(event, handler),
+      registerCommand: (name, command) => commands.set(name, command),
+    });
+    const ctx = {
+      hasUI: true,
+      ui: {
+        notify: (message, level) => notifications.push({ message, level }),
+        setWidget: () => {},
+        setStatus: () => {},
+        theme: { fg: (_color, text) => text },
+      },
+    };
+
+    await handlers.get("session_start")({}, ctx);
+    assert.deepEqual(requests, [{ path: "/v1/me/player/currently-playing", method: "GET" }]);
+    assert.deepEqual([...pendingPolls].map(({ delay }) => delay), [POLL_PLAYING_MS]);
+
+    await commands.get("spotify:pause").handler("", ctx);
+
+    assert.deepEqual(notifications.at(-1), {
+      message: "Spotify pause is rate limited. Retry in 30s.",
+      level: "warning",
+    });
+    assert.deepEqual(requests.slice(1), [{ path: "/v1/me/player/pause", method: "PUT" }],
+      "a throttled command is neither retried nor followed by an immediate poll");
+    assert.deepEqual([...pendingPolls].map(({ delay }) => delay), [30_000],
+      "the next poll waits out the Retry-After window");
+  } finally {
+    __testing.clearAllTimers();
+    __testing.resetLastSnapshot();
+    if (previousAgentDir === undefined) delete process.env.PI_SPOTIFY_AGENT_DIR;
+    else process.env.PI_SPOTIFY_AGENT_DIR = previousAgentDir;
+    if (previousClientId === undefined) delete process.env.PI_SPOTIFY_CLIENT_ID;
+    else process.env.PI_SPOTIFY_CLIENT_ID = previousClientId;
+    rmSync(agentDir, { recursive: true, force: true });
+  }
+});
