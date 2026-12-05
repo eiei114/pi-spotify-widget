@@ -130,7 +130,13 @@ async function readPlaybackErrorMessage(res: Response): Promise<string | null> {
 
   const singleLine = message.replace(/[\r\n]+/g, " ").trim();
   if (!singleLine) return null;
-  return singleLine.slice(0, MAX_PLAYBACK_ERROR_MESSAGE_LENGTH).trimEnd();
+  if (singleLine.length <= MAX_PLAYBACK_ERROR_MESSAGE_LENGTH) return singleLine;
+  // Never cut a surrogate pair in half: a lone high surrogate renders as a
+  // replacement glyph in the command output.
+  let limit = MAX_PLAYBACK_ERROR_MESSAGE_LENGTH;
+  const last = singleLine.charCodeAt(limit - 1);
+  if (last >= 0xd800 && last <= 0xdbff) limit -= 1;
+  return singleLine.slice(0, limit).trimEnd();
 }
 
 async function assertPlaybackControlOk(res: Response, action: string): Promise<void> {

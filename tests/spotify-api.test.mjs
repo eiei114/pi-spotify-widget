@@ -738,6 +738,25 @@ test("playback control truncates an oversized error.message to a single bounded 
   });
 });
 
+test("playback control never truncates inside a surrogate pair", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_surrogate_message_test_only";
+    saveFakeAuth(authStore, accessToken);
+    // 159 ASCII characters put the emoji's high surrogate exactly on the 160th
+    // code unit, which the naive slice would report as a lone half pair.
+    const withEmoji = `${"x".repeat(159)}\u{1F3B5}${"y".repeat(50)}`;
+    await assertRejectsWithoutTokenLeak(
+      spotifyApi.pausePlayback({
+        fetchFn: async () => new Response(JSON.stringify({
+          error: { status: 500, message: withEmoji },
+        }), { status: 500, headers: { "Content-Type": "application/json" } }),
+      }),
+      new RegExp(`^Spotify pause failed \\(HTTP 500\\): x{159}$`),
+      [accessToken, fakeTokens[2]],
+    );
+  });
+});
+
 test("playback control collapses newlines inside error.message into spaces", async () => {
   await withApiEnv(async ({ authStore, spotifyApi }) => {
     const accessToken = "fake_access_multiline_message_test_only";
