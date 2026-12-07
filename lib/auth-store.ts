@@ -68,12 +68,27 @@ export function saveAuth(record: SpotifyAuthRecord): void {
   }
 }
 
-export function clearAuth(): void {
+export interface CredentialRemovalResult {
+  removed: boolean;
+  error?: string;
+}
+
+export function removalErrorText(error: unknown): string {
+  const code = (error as NodeJS.ErrnoException | null)?.code;
+  if (typeof code === "string" && code) return code;
+  return error instanceof Error ? error.message : String(error);
+}
+
+export function clearAuth(
+  removeFile: (file: string) => void = rmSync,
+): CredentialRemovalResult {
   const file = getAuthFilePath();
   try {
-    if (existsSync(file)) rmSync(file);
-  } catch {
-    // ignore
+    removeFile(file);
+    return { removed: true };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT") return { removed: true };
+    return { removed: false, error: removalErrorText(error) };
   }
 }
 

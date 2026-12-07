@@ -64,3 +64,36 @@ test("requireClientId points users to /spotify:login", async () => {
     );
   });
 });
+
+test("clearStoredClientId reports success when the config file is already absent", async () => {
+  await withConfigEnv(async ({ clearStoredClientId }) => {
+    assert.deepEqual(clearStoredClientId(), { removed: true });
+  });
+});
+
+test("clearStoredClientId returns the OS error instead of swallowing a failed delete", async () => {
+  await withConfigEnv(async ({ saveStoredClientId, clearStoredClientId, loadStoredClientId }) => {
+    saveStoredClientId("stored-client-id");
+    const result = clearStoredClientId(() => {
+      throw Object.assign(new Error("resource busy or locked"), { code: "EBUSY" });
+    });
+    assert.equal(result.removed, false);
+    assert.equal(result.error, "EBUSY");
+    assert.equal(loadStoredClientId(), "stored-client-id");
+  });
+});
+
+test("clearStoredClientId attempts the delete even when the file is not visible", async () => {
+  // existsSync() reports false for any stat error, so it must not short-circuit the
+  // delete: an access error has to reach the caller instead of reading as success.
+  await withConfigEnv(async ({ clearStoredClientId, getConfigFilePath }) => {
+    const attempts = [];
+    const result = clearStoredClientId((file) => {
+      attempts.push(file);
+      throw Object.assign(new Error("permission denied"), { code: "EACCES" });
+    });
+    assert.deepEqual(attempts, [getConfigFilePath()]);
+    assert.equal(result.removed, false);
+    assert.equal(result.error, "EACCES");
+  });
+});

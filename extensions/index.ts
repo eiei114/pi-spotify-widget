@@ -3,7 +3,7 @@
  */
 
 import type { ExtensionAPI, ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
-import { isConfigured } from "../lib/auth-store.ts";
+import { getAuthFilePath, isConfigured } from "../lib/auth-store.ts";
 import {
   formatSecretSafeStatus,
   login,
@@ -333,11 +333,19 @@ async function handleSpotifyCommand(pi: ExtensionAPI, args: string, ctx: WidgetC
   }
 
   if (command === "logout") {
-    logout();
-    lastSnapshot = null;
-    lastSnapshotStale = false;
-    ctx.ui.setWidget(WIDGET_ID, renderNoAuth(theme));
-    showText(ctx, "Spotify logout complete.");
+    const result = logout();
+    if (result.removed) {
+      lastSnapshot = null;
+      lastSnapshotStale = false;
+      ctx.ui.setWidget(WIDGET_ID, renderNoAuth(theme));
+      showText(ctx, "Spotify logout complete.");
+    } else {
+      showText(
+        ctx,
+        `Spotify logout incomplete: could not remove ${getAuthFilePath()} (${result.error}). Close Pi and delete the file manually.`,
+        "warning",
+      );
+    }
     scheduleNextRefresh();
     return;
   }
