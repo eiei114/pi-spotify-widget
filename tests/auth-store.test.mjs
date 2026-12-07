@@ -47,3 +47,61 @@ test("auth-store save/load/clear round-trip", async () => {
     assert.equal(isConfigured(), false);
   });
 });
+
+test("clearAuth reports success when the auth file is already absent", async () => {
+  await withAgentDir(async ({ clearAuth, authFileExists }) => {
+    assert.equal(authFileExists(), false);
+    assert.deepEqual(clearAuth(), { removed: true });
+  });
+});
+
+test("clearAuth reports success after a real removal", async () => {
+  await withAgentDir(async ({ saveAuth, clearAuth, authFileExists }) => {
+    saveAuth({
+      accessToken: "access_test_token",
+      refreshToken: "refresh_test_token",
+      expiresAt: Date.now() + 3_600_000,
+      scope: "",
+      updatedAt: new Date().toISOString(),
+    });
+    assert.deepEqual(clearAuth(), { removed: true });
+    assert.equal(authFileExists(), false);
+  });
+});
+
+test("clearAuth returns the OS error instead of swallowing a failed delete", async () => {
+  await withAgentDir(async ({ saveAuth, clearAuth, loadAuth, authFileExists }) => {
+    const record = {
+      accessToken: "access_test_token",
+      refreshToken: "refresh_test_token",
+      expiresAt: Date.now() + 3_600_000,
+      scope: "",
+      updatedAt: new Date().toISOString(),
+    };
+    saveAuth(record);
+
+    const result = clearAuth(() => {
+      throw Object.assign(new Error("operation not permitted"), { code: "EPERM" });
+    });
+    assert.equal(result.removed, false);
+    assert.equal(result.error, "EPERM");
+    assert.equal(authFileExists(), true);
+    assert.deepEqual(loadAuth(), record);
+  });
+});
+
+test("clearAuth treats a racing ENOENT delete as a successful no-op", async () => {
+  await withAgentDir(async ({ saveAuth, clearAuth }) => {
+    saveAuth({
+      accessToken: "access_test_token",
+      refreshToken: "refresh_test_token",
+      expiresAt: Date.now() + 3_600_000,
+      scope: "",
+      updatedAt: new Date().toISOString(),
+    });
+    const result = clearAuth(() => {
+      throw Object.assign(new Error("no such file or directory"), { code: "ENOENT" });
+    });
+    assert.deepEqual(result, { removed: true });
+  });
+});

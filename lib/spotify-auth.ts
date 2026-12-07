@@ -9,6 +9,7 @@ import {
   isConfigured,
   loadAuth,
   saveAuth,
+  type CredentialRemovalResult,
   type SpotifyAuthRecord,
 } from "./auth-store.ts";
 import {
@@ -332,9 +333,10 @@ export async function getValidAccessToken(options: RefreshOptions = {}): Promise
   return auth.accessToken;
 }
 
-export function logout(): void {
-  clearAuth();
+export function logout(): CredentialRemovalResult {
+  const result = clearAuth();
   lastFetchAt = null;
+  return result;
 }
 
 export const __testing = {

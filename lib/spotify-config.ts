@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { getAgentDir } from "./auth-store.ts";
+import { getAgentDir, removalErrorText, type CredentialRemovalResult } from "./auth-store.ts";
 
 export const BUNDLED_CLIENT_ID = "";
 export const SPOTIFY_DASHBOARD_URL = "https://developer.spotify.com/dashboard";
@@ -75,12 +75,16 @@ export function saveStoredClientId(clientId: string): void {
   }
 }
 
-export function clearStoredClientId(): void {
+export function clearStoredClientId(
+  removeFile: (file: string) => void = rmSync,
+): CredentialRemovalResult {
   const file = getConfigFilePath();
   try {
-    if (existsSync(file)) rmSync(file);
-  } catch {
-    // ignore
+    if (existsSync(file)) removeFile(file);
+    return { removed: true };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT") return { removed: true };
+    return { removed: false, error: removalErrorText(error) };
   }
 }
 

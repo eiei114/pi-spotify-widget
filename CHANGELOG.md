@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.26] - 2026-12-07
+
+### Fixed
+
+- `/spotify:logout` now reports when the stored credential file could not be deleted instead of always announcing "Spotify logout complete." The warning names the auth file path and the OS error (for example `EPERM` on a locked Windows file) and asks you to delete the file manually; the widget and `/spotify:status` keep showing that credentials are still on disk. Token values are never printed.
+
 ## [0.1.25] - 2026-12-05
 
 ### Fixed
