@@ -84,7 +84,7 @@ export function clearAuth(
 ): CredentialRemovalResult {
   const file = getAuthFilePath();
   try {
-    if (existsSync(file)) removeFile(file);
+    removeFile(file);
     return { removed: true };
   } catch (error) {
     if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT") return { removed: true };

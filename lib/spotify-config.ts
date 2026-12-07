@@ -80,7 +80,7 @@ export function clearStoredClientId(
 ): CredentialRemovalResult {
   const file = getConfigFilePath();
   try {
-    if (existsSync(file)) removeFile(file);
+    removeFile(file);
     return { removed: true };
   } catch (error) {
     if ((error as NodeJS.ErrnoException | null)?.code === "ENOENT") return { removed: true };

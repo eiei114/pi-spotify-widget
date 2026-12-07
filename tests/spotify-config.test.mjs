@@ -82,3 +82,18 @@ test("clearStoredClientId returns the OS error instead of swallowing a failed de
     assert.equal(loadStoredClientId(), "stored-client-id");
   });
 });
+
+test("clearStoredClientId attempts the delete even when the file is not visible", async () => {
+  // existsSync() reports false for any stat error, so it must not short-circuit the
+  // delete: an access error has to reach the caller instead of reading as success.
+  await withConfigEnv(async ({ clearStoredClientId, getConfigFilePath }) => {
+    const attempts = [];
+    const result = clearStoredClientId((file) => {
+      attempts.push(file);
+      throw Object.assign(new Error("permission denied"), { code: "EACCES" });
+    });
+    assert.deepEqual(attempts, [getConfigFilePath()]);
+    assert.equal(result.removed, false);
+    assert.equal(result.error, "EACCES");
+  });
+});

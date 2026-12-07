@@ -105,3 +105,19 @@ test("clearAuth treats a racing ENOENT delete as a successful no-op", async () =
     assert.deepEqual(result, { removed: true });
   });
 });
+
+test("clearAuth attempts the delete even when the file is not visible", async () => {
+  // existsSync() reports false for any stat error, so it must not short-circuit the
+  // delete: an access error has to reach the caller instead of reading as success.
+  await withAgentDir(async ({ clearAuth, authFileExists, getAuthFilePath }) => {
+    assert.equal(authFileExists(), false);
+    const attempts = [];
+    const result = clearAuth((file) => {
+      attempts.push(file);
+      throw Object.assign(new Error("permission denied"), { code: "EACCES" });
+    });
+    assert.deepEqual(attempts, [getAuthFilePath()]);
+    assert.equal(result.removed, false);
+    assert.equal(result.error, "EACCES");
+  });
+});
