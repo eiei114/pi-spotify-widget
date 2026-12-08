@@ -2,12 +2,12 @@
   "schema_version": 1,
   "verification_contract": "pi-sdk-behavior-v2",
   "sdk_versions": {
-    "@earendil-works/pi-agent-core": "1.6.0",
-    "@earendil-works/pi-ai": "1.6.0",
-    "@earendil-works/pi-coding-agent": "1.6.0",
-    "@earendil-works/pi-tui": "1.6.0"
+    "@earendil-works/pi-agent-core": "1.7.0",
+    "@earendil-works/pi-ai": "1.7.0",
+    "@earendil-works/pi-coding-agent": "1.7.0",
+    "@earendil-works/pi-tui": "1.7.0"
   },
-  "platform": "win32",
+  "platform": "linux",
   "model_inference": "none; actual Pi host handles explicit extension commands offline",
   "unhandled_errors": 0,
   "extension_load_errors": 0,
@@ -24,8 +24,8 @@
             "exit_code": 0,
             "signal": null,
             "error": null,
-            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"aa7e9b73-235f-45ca-96fe-3d7438641572\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"b2232b87-114b-4cfe-b159-d202d1683071\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428849145}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428849145}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
-            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>\\docs\\providers.md\n  <pi-coding-agent>\\docs\\models.md\n"
+            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"b6da91c4-bdbb-476f-822e-c4e8542fa508\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"6d1ff7b4-9732-45f4-9c8a-c3dc3dde72ba\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699002469}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699002469}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>/docs/providers.md\n  <pi-coding-agent>/docs/models.md\n"
           }
         ]
       },
@@ -36,7 +36,7 @@
           "observed": {
             "widget": {
               "type": "extension_ui_request",
-              "id": "aa7e9b73-235f-45ca-96fe-3d7438641572",
+              "id": "b6da91c4-bdbb-476f-822e-c4e8542fa508",
               "method": "setWidget",
               "widgetKey": "pi-spotify-widget",
               "widgetLines": [
@@ -61,7 +61,7 @@
                 "details": {
                   "kind": "help"
                 },
-                "timestamp": 1796428849145
+                "timestamp": 1796699002469
               }
             }
           },
@@ -81,8 +81,8 @@
             "exit_code": 0,
             "signal": null,
             "error": null,
-            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"8ebeeb53-a140-4a6d-8637-45a554e4e053\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"69fb8f13-427f-4014-bb51-6c31ccd86c9a\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428849465}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428849465}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
-            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>\\docs\\providers.md\n  <pi-coding-agent>\\docs\\models.md\n"
+            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"41169c5d-7ca6-4573-b899-d0df17e733ff\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"a7831a04-7d7f-4d84-b99d-a32f41666698\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699002960}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699002960}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>/docs/providers.md\n  <pi-coding-agent>/docs/models.md\n"
           }
         ]
       },
@@ -109,7 +109,7 @@
                 "details": {
                   "kind": "help"
                 },
-                "timestamp": 1796428849465
+                "timestamp": 1796699002960
               }
             }
           },
@@ -129,8 +129,8 @@
             "exit_code": 0,
             "signal": null,
             "error": null,
-            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"40c945ae-dc0b-478f-b5fe-dfce38e88abf\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"8be3dba7-d1c3-4298-bc4a-e2f508dd35e0\",\"method\":\"notify\",\"message\":\"Could not parse Spotify track URL or URI.\",\"notifyType\":\"warning\"}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
-            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>\\docs\\providers.md\n  <pi-coding-agent>\\docs\\models.md\n"
+            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"cac163c2-97c3-4674-be0d-d3d5765f9238\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"7d83e2df-59a8-4a34-b495-351fe6fc3162\",\"method\":\"notify\",\"message\":\"Could not parse Spotify track URL or URI.\",\"notifyType\":\"warning\"}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>/docs/providers.md\n  <pi-coding-agent>/docs/models.md\n"
           }
         ]
       },
@@ -149,7 +149,7 @@
             },
             "handledError": {
               "type": "extension_ui_request",
-              "id": "8be3dba7-d1c3-4298-bc4a-e2f508dd35e0",
+              "id": "7d83e2df-59a8-4a34-b495-351fe6fc3162",
               "method": "notify",
               "message": "Could not parse Spotify track URL or URI.",
               "notifyType": "warning"
@@ -171,15 +171,15 @@
             "exit_code": 0,
             "signal": null,
             "error": null,
-            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"9350963c-1ecc-48b9-87cf-0d92f603377f\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"761f6103-00ee-4438-ac26-e3db92f1c61c\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428849947}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428849947}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
-            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>\\docs\\providers.md\n  <pi-coding-agent>\\docs\\models.md\n"
+            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"67507472-5af5-487c-b261-571f6a4fc44c\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"50902033-7224-408c-b2c4-e970595020c3\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699003899}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699003899}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>/docs/providers.md\n  <pi-coding-agent>/docs/models.md\n"
           },
           {
             "exit_code": 0,
             "signal": null,
             "error": null,
-            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"17e95b7b-f72e-426f-a8e2-fb3465e09eee\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"9b34d25a-a526-4496-abf9-ad8dcebcf94a\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428850187}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796428850187}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
-            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>\\docs\\providers.md\n  <pi-coding-agent>\\docs\\models.md\n"
+            "stdout": "{\"type\":\"extension_ui_request\",\"id\":\"bc08fb04-9c1b-4569-9b43-cc9b6b07f6d9\",\"method\":\"setWidget\",\"widgetKey\":\"pi-spotify-widget\",\"widgetLines\":[\"\\u001b[39m\\u001b[2m♫ Run /spotify:login\\u001b[22;39m\"]}\n{\"type\":\"extension_ui_request\",\"id\":\"4892c783-0816-47f8-899a-37190f867e22\",\"method\":\"notify\",\"message\":\"### Spotify playback controls\",\"notifyType\":\"info\"}\n{\"type\":\"message_start\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699004367}}\n{\"type\":\"message_end\",\"message\":{\"role\":\"custom\",\"customType\":\"spotify-widget\",\"content\":\"### Spotify playback controls\\n\\nユーザーが曲操作や再生/停止を依頼したら、下表から意図に最も近い **Pi コマンド** を1つ選んで実行してください。\\n推測が曖昧なときは `/spotify:help` の一覧を参照するか、ユーザーに確認してください。\\n\\n| Command | Action | Example user phrases |\\n|---|---|---|\\n| /spotify:prev | 前の曲に戻る | 前の曲 · 前へ · 戻して · previous track |\\n| /spotify:next | 次の曲に進む | 次の曲 · 次へ · スキップ · skip |\\n| /spotify:pause | 再生を一時停止する（停止） | 止めて · 停止 · ストップ · 一時停止 |\\n| /spotify:play | 再生を再開する | 再生 · 再開 · play · resume |\\n\\nDiscovery / share:\\n| /spotify:share | 曲・導入手順・ハッシュタグ入りの X 投稿画面を開く（スクリーンショット添付は手動） | シェア · Xに投稿 · post to X · tweet |\\n| /spotify:play-uri | Spotify 曲 URL / URI を指定して再生 | この曲再生 · play this link · play uri |\\n\\nOther useful commands:\\n- `/spotify:refresh` — Now Playing を即時更新\\n- `/spotify:status` — 認証状態（token 値は出さない）\\n\\nNote: playback control requires `user-modify-playback-state` scope. If controls fail after an upgrade, run `/spotify:login` again.\",\"display\":true,\"details\":{\"kind\":\"help\"},\"timestamp\":1796699004367}}\n{\"type\":\"response\",\"command\":\"prompt\",\"success\":true,\"data\":{\"disposition\":\"handled\"}}\n",
+            "stderr": "Warning: No models available. Use /login to log into a provider via OAuth or API key. See:\n  <pi-coding-agent>/docs/providers.md\n  <pi-coding-agent>/docs/models.md\n"
           }
         ]
       },
@@ -190,7 +190,7 @@
           "observed": {
             "widget": {
               "type": "extension_ui_request",
-              "id": "17e95b7b-f72e-426f-a8e2-fb3465e09eee",
+              "id": "bc08fb04-9c1b-4569-9b43-cc9b6b07f6d9",
               "method": "setWidget",
               "widgetKey": "pi-spotify-widget",
               "widgetLines": [
@@ -230,7 +230,7 @@
                 "details": {
                   "kind": "help"
                 },
-                "timestamp": 1796428850187
+                "timestamp": 1796699004367
               }
             }
           },
@@ -262,7 +262,7 @@
             "exit_code": 0,
             "signal": null,
             "error": null,
-            "stdout": "1.6.0\n",
+            "stdout": "1.7.0\n",
             "stderr": ""
           }
         ]
@@ -273,8 +273,8 @@
           "expected": "The native host shell starts the local Pi CLI and prints exactly the frozen SDK version.",
           "observed": {
             "exit_code": 0,
-            "output": "1.6.0",
-            "expectedVersion": "1.6.0"
+            "output": "1.7.0",
+            "expectedVersion": "1.7.0"
           },
           "passed": true
         }
