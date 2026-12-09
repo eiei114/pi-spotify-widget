@@ -398,6 +398,7 @@ test("fetchCurrentlyPlaying does not retry a second 401", async () => {
 const playbackControls = [
   {
     name: "skipToNext",
+    action: "skip to next track",
     method: "POST",
     path: "/me/player/next",
     invoke: (api, options) => api.skipToNext(options),
@@ -405,6 +406,7 @@ const playbackControls = [
   },
   {
     name: "skipToPrevious",
+    action: "skip to previous track",
     method: "POST",
     path: "/me/player/previous",
     invoke: (api, options) => api.skipToPrevious(options),
@@ -412,6 +414,7 @@ const playbackControls = [
   },
   {
     name: "pausePlayback",
+    action: "pause",
     method: "PUT",
     path: "/me/player/pause",
     invoke: (api, options) => api.pausePlayback(options),
@@ -419,6 +422,7 @@ const playbackControls = [
   },
   {
     name: "resumePlayback",
+    action: "resume",
     method: "PUT",
     path: "/me/player/play",
     invoke: (api, options) => api.resumePlayback(options),
@@ -597,34 +601,120 @@ test("assertPlaybackControlOk handles success, no-device, and other HTTP statuse
     },
   );
 
-  for (const status of [429, 500]) {
-    await assert.rejects(
-      assertPlaybackControlOk(new Response(null, { status }), "resume"),
-      (error) => {
-        assert.equal(error.message, `Spotify resume failed (HTTP ${status}).`);
-        return true;
-      },
-    );
-  }
+  await assert.rejects(
+    assertPlaybackControlOk(new Response(null, { status: 500 }), "resume"),
+    (error) => {
+      assert.equal(error.message, "Spotify resume failed (HTTP 500).");
+      return true;
+    },
+  );
 });
 
-test("playback control keeps the existing HTTP 429 error instead of rate-limit retry handling", async () => {
-  await withApiEnv(async ({ authStore, spotifyApi }) => {
-    saveFakeAuth(authStore, "fake_access_control_429_test_only");
-    await assert.rejects(
-      spotifyApi.skipToNext({
-        fetchFn: async () => new Response("private response body", {
-          status: 429,
-          headers: { "Retry-After": "7" },
-        }),
-      }),
-      (error) => {
-        assert.equal(error.message, "Spotify skip to next track failed (HTTP 429).");
-        assert.equal(error instanceof spotifyApi.SpotifyRateLimitError, false);
-        assert.equal(error.message.includes("7"), false);
-        return true;
-      },
+test("assertPlaybackControlOk raises SpotifyRateLimitError without reading the 429 body", async () => {
+  const spotifyApi = await import("../lib/spotify-api.ts");
+  await assert.rejects(
+    spotifyApi.__testing.assertPlaybackControlOk(
+      new Response("private response body", { status: 429, headers: { "Retry-After": "7" } }),
+      "play track",
+    ),
+    (error) => {
+      assert.ok(error instanceof spotifyApi.SpotifyRateLimitError);
+      assert.equal(error.retryAfterMs, 7_000);
+      assert.equal(error.message, "Spotify play track is rate limited. Retry in 7s.");
+      assert.equal(error.message.includes("private response body"), false);
+      return true;
+    },
+  );
+});
+
+/** Every playback 429 must be typed, name the wait, and stay free of secrets and URLs. */
+async function assertPlaybackRateLimit(promise, spotifyApi, { action, expectedMs, secrets }) {
+  await assert.rejects(promise, (error) => {
+    assert.ok(error instanceof spotifyApi.SpotifyRateLimitError);
+    assert.equal(error.name, "SpotifyRateLimitError");
+    assert.equal(error.retryAfterMs, expectedMs);
+    assert.equal(
+      error.message,
+      `Spotify ${action} is rate limited. Retry in ${Math.ceil(expectedMs / 1_000)}s.`,
     );
+    assert.equal(error.message.includes("api.spotify.com"), false);
+    for (const secret of secrets) assert.equal(error.message.includes(secret), false);
+    return true;
+  });
+}
+
+test("playback controls map a Retry-After delta-seconds header on HTTP 429 to SpotifyRateLimitError", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_control_429_delta_test_only";
+    saveFakeAuth(authStore, accessToken);
+    for (const control of playbackControls) {
+      await assertPlaybackRateLimit(
+        control.invoke(spotifyApi, {
+          fetchFn: async () => new Response("private response body", {
+            status: 429,
+            headers: { "Retry-After": "30" },
+          }),
+        }),
+        spotifyApi,
+        { action: control.action, expectedMs: 30_000, secrets: [accessToken, fakeTokens[2]] },
+      );
+    }
+  });
+});
+
+test("playback controls turn an HTTP-date Retry-After into the remaining wait", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_control_429_date_test_only";
+    saveFakeAuth(authStore, accessToken);
+    const originalDateNow = Date.now;
+    // Fixed clock keeps the HTTP-date delta deterministic: the header is one
+    // minute after `now`.
+    Date.now = () => Date.parse("Wed, 21 Oct 2026 07:27:00 GMT");
+    try {
+      for (const control of [playbackControls[2], playbackControls[0]]) {
+        await assertPlaybackRateLimit(
+          control.invoke(spotifyApi, {
+            fetchFn: async () => new Response(null, {
+              status: 429,
+              headers: { "Retry-After": "Wed, 21 Oct 2026 07:28:00 GMT" },
+            }),
+          }),
+          spotifyApi,
+          { action: control.action, expectedMs: 60_000, secrets: [accessToken, fakeTokens[2]] },
+        );
+      }
+    } finally {
+      Date.now = originalDateNow;
+    }
+  });
+});
+
+test("playback controls fall back to the 30s default when a 429 has no Retry-After", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    const accessToken = "fake_access_control_429_default_test_only";
+    saveFakeAuth(authStore, accessToken);
+    for (const control of [playbackControls[2], playbackControls[0]]) {
+      await assertPlaybackRateLimit(
+        control.invoke(spotifyApi, {
+          fetchFn: async () => new Response("private response body", { status: 429 }),
+        }),
+        spotifyApi,
+        { action: control.action, expectedMs: 30_000, secrets: [accessToken, fakeTokens[2]] },
+      );
+    }
+  });
+});
+
+test("playback controls still resolve on 200 and 204", async () => {
+  await withApiEnv(async ({ authStore, spotifyApi }) => {
+    saveFakeAuth(authStore, "fake_access_control_success_test_only");
+    for (const status of [200, 204]) {
+      for (const control of playbackControls) {
+        await assert.doesNotReject(control.invoke(spotifyApi, {
+          fetchFn: async () => new Response(null, { status }),
+        }));
+      }
+    }
   });
 });
 

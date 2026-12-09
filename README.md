@@ -26,7 +26,7 @@ TypeScript-first Pi package that displays **Now Playing** (track, artist, playin
 - **Share to X** — `/spotify:share` opens compose with Now Playing text (soccer-widget style)
 - **Manual refresh** — `/spotify:refresh`
 - **Token refresh** — access token lifecycle before API calls
-- **Rate-limit back-off** — a 429 pauses polling for the requested wait, read from `Retry-After` as either delta-seconds or an HTTP-date (clamped to 1–120 s)
+- **Rate-limit back-off** — a 429 pauses polling for the requested wait, read from `Retry-After` as either delta-seconds or an HTTP-date (clamped to 1–120 s). A rate-limited playback command reports that wait and defers the next poll too
 
 ## Install
 
@@ -39,7 +39,7 @@ pi install npm:pi-spotify-widget
 Pin a specific version when you want reproducible installs:
 
 ```bash
-pi install npm:pi-spotify-widget@0.1.26
+pi install npm:pi-spotify-widget@0.1.27
 ```
 
 Install into the current project instead of your user Pi settings:

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.27] - 2026-12-10
+
+### Fixed
+
+- Playback commands (`/spotify:prev`, `/spotify:next`, `/spotify:pause`, `/spotify:play`, `/spotify:play-uri`) now honour Spotify's `Retry-After` when the command itself is rate limited. A 429 reports the wait (`Spotify pause is rate limited. Retry in 30s.`) instead of a bare HTTP code, and the widget defers its next poll for that same window instead of polling on the normal cadence during the throttle. 401 refresh-and-retry, the 403 device hint, Spotify's own `error.message` on other rejections and success handling are unchanged.
+
 ## [0.1.26] - 2026-12-07
 
 ### Fixed
