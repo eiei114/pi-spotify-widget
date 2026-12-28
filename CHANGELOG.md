@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.28] - 2026-12-29
+
+### Changed
+
+- Update the pinned Pi SDK dev/test dependencies to 1.10.0 and verify compatibility.
+
 ## [0.1.27] - 2026-12-10
 
 ### Fixed
